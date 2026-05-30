@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DecodeLabs — Project 1: The Empathy Map</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F3EE;
+    --surface: #FFFFFF;
+    --accent: #2B5CE6;
+    --accent2: #E85D3A;
+    --dark: #141414;
+    --muted: #6B6B6B;
+    --border: #DDDBD4;
+    --green: #1A6B45;
+    --green-light: #E6F4EC;
+    --orange-light: #FDF0EB;
+    --blue-light: #EBF0FD;
+    --purple: #5B3FBF;
+    --purple-light: #F0ECFC;
+  }
+
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--bg);
+    color: var(--dark);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  @media print {
+    .no-print { display: none !important; }
+    .page-break { page-break-before: always; }
+    body { background: white; }
+    .section { box-shadow: none !important; }
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--dark);
+    color: white;
+    padding: 40px 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .header-left h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1;
+    color: white;
+  }
+  .header-left p {
+    font-size: 13px;
+    color: #999;
+    margin-top: 6px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .header-right {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .badge {
+    background: var(--accent);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 100px;
+  }
+  .badge.orange { background: var(--accent2); }
+
+  /* EXPORT BAR */
+  .export-bar {
+    background: #FFFDF7;
+    border-bottom: 1px solid var(--border);
+    padding: 14px 60px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .export-bar span {
+    font-size: 12px;
+    color: var(--muted);
+    margin-right: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 500;
+  }
+  .btn {
+    background: var(--dark);
+    color: white;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .btn:hover { opacity: 0.8; }
+  .btn.outline {
+    background: transparent;
+    border: 1.5px solid var(--dark);
+    color: var(--dark);
+  }
+
+  /* WRAPPER */
+  .wrapper {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 50px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  /* SECTION TITLE */
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .section-title .num {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    background: var(--dark);
+    color: white;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .section-title h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .section-title .tag {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 100px;
+  }
+
+  /* PERSONA CARD */
+  .persona-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .persona-header {
+    background: var(--dark);
+    padding: 28px 32px;
+    display: grid;
+    grid-template-columns: 80px 1fr 1fr 1fr;
+    gap: 24px;
+    align-items: center;
+  }
+  .avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent) 0%, #7B5FFF 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: white;
+    flex-shrink: 0;
+  }
+  .persona-name h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: white;
+    letter-spacing: -0.5px;
+  }
+  .persona-name p {
+    color: #888;
+    font-size: 13px;
+    margin-top: 4px;
+  }
+  .persona-stat {
+    text-align: center;
+  }
+  .persona-stat .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #666;
+    font-weight: 600;
+  }
+  .persona-stat .value {
+    font-size: 20px;
+    font-weight: 700;
+    color: white;
+    margin-top: 4px;
+  }
+
+  .persona-body {
+    padding: 28px 32px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 24px;
+  }
+  .persona-section h4 {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 100px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--dark);
+  }
+  .chip.goal { background: var(--green-light); border-color: #B5DFCA; color: var(--green); }
+  .chip.pain { background: var(--orange-light); border-color: #F2C3AF; color: #A33015; }
+  .chip.tech { background: var(--blue-light); border-color: #B9CAEF; color: #1A3DBF; }
+
+  .quote-block {
+    background: var(--purple-light);
+    border-left: 3px solid var(--purple);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 16px;
+    margin-top: 16px;
+  }
+  .quote-block p {
+    font-size: 13px;
+    font-style: italic;
+    color: var(--purple);
+    line-height: 1.6;
+  }
+
+  /* EMPATHY MAP */
+  .empathy-map {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .em-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    min-height: 480px;
+  }
+  .em-cell {
+    padding: 28px 30px;
+    border: 1px solid var(--border);
+    position: relative;
+  }
+  .em-cell:nth-child(1) { border-top: none; border-left: none; }
+  .em-cell:nth-child(2) { border-top: none; border-right: none; }
+  .em-cell:nth-child(3) { border-bottom: none; border-left: none; }
+  .em-cell:nth-child(4) { border-bottom: none; border-right: none; }
+
+  .em-cell-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .em-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+  }
+  .em-icon.thinks { background: #EBF0FD; color: var(--accent); }
+  .em-icon.feels  { background: #FDEEF0; color: #C0303D; }
+  .em-icon.says   { background: var(--green-light); color: var(--green); }
+  .em-icon.does   { background: #FDF3E3; color: #8B5C10; }
+
+  .em-cell-label h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+  }
+  .em-cell-label .sub {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 500;
+    margin-top: 1px;
+  }
+
+  .em-items {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .em-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #2A2A2A;
+  }
+  .em-item::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--border);
+    flex-shrink: 0;
+    margin-top: 7px;
+  }
+  .em-item.thinks::before { background: var(--accent); }
+  .em-item.feels::before  { background: #C0303D; }
+  .em-item.says::before   { background: var(--green); }
+  .em-item.does::before   { background: #A0700A; }
+
+  /* PAIN & GAINS */
+  .pain-gain-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .pain-card {
+    background: #FFF8F6;
+    border: 1px solid #F2C3AF;
+    border-radius: 12px;
+    padding: 22px 24px;
+  }
+  .gain-card {
+    background: #F4FBF7;
+    border: 1px solid #B5DFCA;
+    border-radius: 12px;
+    padding: 22px 24px;
+  }
+  .pg-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .pg-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+  .pg-icon.pain { background: #F2C3AF; color: #A33015; }
+  .pg-icon.gain { background: #B5DFCA; color: var(--green); }
+  .pg-header h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+  }
+  .pg-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .pg-list li {
+    font-size: 13.5px;
+    line-height: 1.5;
+    padding-left: 18px;
+    position: relative;
+    color: #2A2A2A;
+  }
+  .pg-list li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* DESIGN IMPLICATIONS */
+  .implications {
+    background: var(--dark);
+    color: white;
+    border-radius: 16px;
+    padding: 32px;
+  }
+  .implications .section-title h2 { color: white; }
+  .implications .section-title .num { background: white; color: var(--dark); }
+  .impl-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 8px;
+  }
+  .impl-card {
+    background: #1E1E1E;
+    border: 1px solid #333;
+    border-radius: 10px;
+    padding: 18px;
+  }
+  .impl-card .impl-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    color: #333;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .impl-card h5 {
+    font-size: 13px;
+    font-weight: 600;
+    color: white;
+    margin-bottom: 6px;
+    letter-spacing: 0.02em;
+  }
+  .impl-card p {
+    font-size: 12px;
+    color: #888;
+    line-height: 1.6;
+  }
+
+  /* FOOTER */
+  .footer {
+    background: var(--dark);
+    color: #555;
+    padding: 20px 60px;
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer span { color: #888; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <h1>The Empathy Map</h1>
+    <p>DecodeLabs · UI/UX Industrial Training · Project 1 · Batch 2026</p>
+  </div>
+  <div class="header-right">
+    <span class="badge">UX Research</span>
+    <span class="badge orange">Milestone 1</span>
+  </div>
+</div>
+
+<!-- EXPORT BAR -->
+<div class="export-bar no-print">
+  <span>Export:</span>
+  <button class="btn" onclick="window.print()">🖨 Print / Save as PDF</button>
+  <button class="btn outline" onclick="saveHTML()">💾 Save as HTML</button>
+</div>
+
+<div class="wrapper">
+
+  <!-- PART 1: USER PERSONA -->
+  <div>
+    <div class="section-title">
+      <div class="num">1</div>
+      <h2>User Persona</h2>
+      <div class="tag">Part 2 — Human Definition</div>
+    </div>
+
+    <div class="persona-card">
+      <div class="persona-header">
+        <div class="avatar">AK</div>
+        <div class="persona-name">
+          <h3>Amir Khan</h3>
+          <p>Primary Persona · Busy Office Professional</p>
+        </div>
+        <div class="persona-stat">
+          <div class="label">Age</div>
+          <div class="value">32</div>
+        </div>
+        <div class="persona-stat">
+          <div class="label">Work Hours</div>
+          <div class="value">50+/wk</div>
+        </div>
+      </div>
+
+      <div class="persona-body">
+        <div class="persona-section">
+          <h4>Background</h4>
+          <div class="em-items" style="gap: 8px;">
+            <div class="em-item" style="font-size:13px;"><strong>Role:</strong>&nbsp; Senior Software Analyst</div>
+            <div class="em-item" style="font-size:13px;"><strong>Location:</strong>&nbsp; Urban city, WFH hybrid</div>
+            <div class="em-item" style="font-size:13px;"><strong>Income:</strong>&nbsp; Mid-to-high level</div>
+            <div class="em-item" style="font-size:13px;"><strong>Tech level:</strong>&nbsp; Functional smartphone user — comfortable but impatient</div>
+          </div>
+          <div class="quote-block">
+            <p>"I know I should work out. I just can't find the time. By 6pm I'm completely drained."</p>
+          </div>
+        </div>
+
+        <div class="persona-section">
+          <h4>Goals</h4>
+          <div class="tag-list">
+            <span class="chip goal">Reduce stress & anxiety</span>
+            <span class="chip goal">More mental clarity</span>
+            <span class="chip goal">Feel physically stronger</span>
+            <span class="chip goal">Build a consistent habit</span>
+            <span class="chip goal">No gym required</span>
+            <span class="chip goal">Quick wins (5–10 mins)</span>
+            <span class="chip goal">Better posture</span>
+          </div>
+        </div>
+
+        <div class="persona-section">
+          <h4>Frustrations</h4>
+          <div class="tag-list">
+            <span class="chip pain">Workouts feel too long</span>
+            <span class="chip pain">Loud gamified apps</span>
+            <span class="chip pain">Needs a gym to start</span>
+            <span class="chip pain">Back-to-back meetings</span>
+            <span class="chip pain">Commute exhaustion</span>
+            <span class="chip pain">Guilt from skipping</span>
+            <span class="chip pain">No routine structure</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PART 2: EMPATHY MAP -->
+  <div>
+    <div class="section-title">
+      <div class="num">2</div>
+      <h2>Empathy Map</h2>
+      <div class="tag">Part 3 — 4-Quadrant Architecture</div>
+    </div>
+
+    <div class="empathy-map">
+      <div class="em-grid">
+
+        <!-- THINKS -->
+        <div class="em-cell">
+          <div class="em-cell-label">
+            <div class="em-icon thinks">🧠</div>
+            <div>
+              <h3>THINKS</h3>
+              <div class="sub">Internal — Hidden worries</div>
+            </div>
+          </div>
+          <div class="em-items">
+            <div class="em-item thinks">"I'm falling behind my peers — physically and professionally."</div>
+            <div class="em-item thinks">"I feel unhealthy, but I don't know where to start."</div>
+            <div class="em-item thinks">"What's the point of downloading another app I'll abandon?"</div>
+            <div class="em-item thinks">"I wish health didn't feel like another task on my to-do list."</div>
+            <div class="em-item thinks">"Even 10 minutes of exercise might be enough."</div>
+          </div>
+        </div>
+
+        <!-- FEELS -->
+        <div class="em-cell">
+          <div class="em-cell-label">
+            <div class="em-icon feels">❤️</div>
+            <div>
+              <h3>FEELS</h3>
+              <div class="sub">Internal — Emotional state (6PM)</div>
+            </div>
+          </div>
+          <div class="em-items">
+            <div class="em-item feels">Guilt — "I skipped again."</div>
+            <div class="em-item feels">Burnout — drained and mentally exhausted</div>
+            <div class="em-item feels">Physical stiffness from sitting 8+ hours</div>
+            <div class="em-item feels">Anxious about long-term health consequences</div>
+            <div class="em-item feels">Hopeful when finding something frictionless</div>
+            <div class="em-item feels">Overwhelmed by complex fitness systems</div>
+          </div>
+        </div>
+
+        <!-- SAYS -->
+        <div class="em-cell">
+          <div class="em-cell-label">
+            <div class="em-icon says">💬</div>
+            <div>
+              <h3>SAYS</h3>
+              <div class="sub">External — Outward expression</div>
+            </div>
+          </div>
+          <div class="em-items">
+            <div class="em-item says">"I'll start going to the gym next week."</div>
+            <div class="em-item says">"I don't have time — my schedule is insane."</div>
+            <div class="em-item says">"I tried [app name], it's too intense for me."</div>
+            <div class="em-item says">"I walk to the office sometimes, that counts, right?"</div>
+            <div class="em-item says">"I just need something quick and simple."</div>
+            <div class="em-item says">"I hate apps that are too pushy."</div>
+          </div>
+        </div>
+
+        <!-- DOES -->
+        <div class="em-cell">
+          <div class="em-cell-label">
+            <div class="em-icon does">👁️</div>
+            <div>
+              <h3>DOES</h3>
+              <div class="sub">External — Observable habits</div>
+            </div>
+          </div>
+          <div class="em-items">
+            <div class="em-item does">Drinks 3–4 coffees to push through the day</div>
+            <div class="em-item does">Skips lunch to keep working at desk</div>
+            <div class="em-item does">Downloads fitness apps, uses them for 2–3 days</div>
+            <div class="em-item does">Scrolls health content on social media</div>
+            <div class="em-item does">Sits hunched at screen for 8+ hours</div>
+            <div class="em-item does">Occasionally walks during phone calls</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- PART 3: PAINS & GAINS -->
+  <div>
+    <div class="section-title">
+      <div class="num">3</div>
+      <h2>Pains & Gains Analysis</h2>
+      <div class="tag">Part 1 — Friction Point Analysis</div>
+    </div>
+
+    <div class="pain-gain-grid">
+      <div class="pain-card">
+        <div class="pg-header">
+          <div class="pg-icon pain">⚡</div>
+          <h4>Pain Points (3 Identified)</h4>
+        </div>
+        <ul class="pg-list">
+          <li>Workouts in existing apps are too long (45–60 min) — incompatible with a 40+ hr work week</li>
+          <li>Interfaces are too loud, gamified, and full of notifications — adds stress instead of reducing it</li>
+          <li>Most apps require gym equipment or dedicated outdoor space the user cannot reach on weekdays</li>
+          <li>Back-to-back meetings eliminate any "activity window" in the work day</li>
+          <li>Commute exhaustion removes motivation for evening workouts</li>
+          <li>Inconsistent habit leads to guilt loops, which worsen motivation further</li>
+        </ul>
+      </div>
+      <div class="gain-card">
+        <div class="pg-header">
+          <div class="pg-icon gain">✦</div>
+          <h4>Opportunity Space (Gains)</h4>
+        </div>
+        <ul class="pg-list">
+          <li>Micro-workouts in 5-minute activity windows between meetings or during transitions</li>
+          <li>Desk-bound exercises: seated stretches, posture correction, chair-based movement</li>
+          <li>Calm, minimal UI that feels like a break from work — not another task</li>
+          <li>Zero-equipment sessions that work in any office or home environment</li>
+          <li>Gentle, non-shaming reminder system designed for worst-day usage</li>
+          <li>Progress framed as stress relief and mental clarity — not just weight loss or vanity</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- PART 4: DESIGN IMPLICATIONS -->
+  <div class="implications">
+    <div class="section-title">
+      <div class="num">4</div>
+      <h2>Design Implications</h2>
+    </div>
+
+    <div class="impl-grid">
+      <div class="impl-card">
+        <div class="impl-num">01</div>
+        <h5>Micro-Session Architecture</h5>
+        <p>All workouts must be completable in 5, 10, or 15 min slots. No content should require a gym. Design for the desk, not the gym floor.</p>
+      </div>
+      <div class="impl-card">
+        <div class="impl-num">02</div>
+        <h5>Calm, Minimal UI</h5>
+        <p>Suppress aggressive gamification. No streaks that shame, no loud sound defaults, no notification overload. The app must feel like a decompression space.</p>
+      </div>
+      <div class="impl-card">
+        <div class="impl-num">03</div>
+        <h5>Reframe the Goal</h5>
+        <p>Position the app around mental clarity and stress relief — not weight loss. Messaging like "Clear your head in 7 minutes" over "Burn 200 calories today."</p>
+      </div>
+      <div class="impl-card">
+        <div class="impl-num">04</div>
+        <h5>Smart Context Triggers</h5>
+        <p>Suggest activity windows between calendar gaps. A gentle nudge at 10:50 AM before an 11 AM meeting gap. Design for their schedule, not an ideal schedule.</p>
+      </div>
+      <div class="impl-card">
+        <div class="impl-num">05</div>
+        <h5>Frictionless Onboarding</h5>
+        <p>User must reach their first completed session within 3 minutes of install. No lengthy setup. First session = immediate value delivery.</p>
+      </div>
+      <div class="impl-card">
+        <div class="impl-num">06</div>
+        <h5>Design for Worst Day</h5>
+        <p>The interface should work when the user has 10% battery, 4 coffees in, back-to-back meetings just ended. Test for exhaustion, not ideal conditions.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <span>DecodeLabs · UI/UX Design · Project 1 · Batch 2026</span>
+  <span>Prepared by Intern — User Persona & Empathy Map</span>
+</div>
+
+<script>
+function saveHTML() {
+  const blob = new Blob([document.documentElement.outerHTML], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'DecodeLabs_Project1_EmpathyMap.html';
+  a.click();
+}
+</script>
+</body>
+</html>
